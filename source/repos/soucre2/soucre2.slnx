@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="soucre2/soucre2.vcxproj" />
+  <Project Path="soucre2/soucre2.vcxproj" Id="4fd5b2e5-a5af-4666-bc95-f38f94e09287" />
 </Solution>

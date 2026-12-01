@@ -29,6 +29,34 @@ struct slice {
     int start_time = 0;
       int end;
 };
+/*=======================================*/
+vector<slice> gantt_chart;
+void add_slice(const string& pid, int start_time, int end_time) 
+{
+   if(!gantt_chart.empty())
+   {
+       gantt_chart.back().end = start_time;
+   }
+   gantt_chart.push_back({pid, start_time, end_time});
+}
+void print_gantt_chart(const string&name, vector<Process>& chart)
+{
+    cout << "\nGantt Chart\n";
+    cout << "===" << name << "===" << endl;
+    cout << "Gantt: ";
+    for(int i=0; i<gantt_chart.size(); i++)
+    {
+        cout << "|" << gantt_chart[i].pid << " ";
+    }
+    cout << endl << endl;
+    sort(chart.begin(), chart.end(), [](const Process& a, const Process& b)
+    {
+        return a.pid < b.pid;
+    });
+    cout<<left<<setw(10)<<"Process ID"<<setw(15)<<"Arrival Time"<<setw(15)<<"Burst Time"<<setw(15)<<"Finish Time"<<setw(20)<<"Turnaround Time"<<setw(20)<<"Waiting Time"<<endl;
+
+    
+}
 /*=====================================*/
 void FCFS(vector<Process>& processes)
 {
@@ -92,22 +120,7 @@ void FCFS(vector<Process>& processes)
         cout << "Waiting Time: " << processes[i].waiting_time << endl;
 
     }
-    cout << "\n Gantt Chart:\n";
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "|" << processes[i].pid << " ";
-    }
-    cout << "|\n";
-
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
-    }
-
-    cout << endl;
-
+   
     cout << "=================================" << endl;
 
     cout << "Average waiting time and average turnaround time are: " << endl;
@@ -188,23 +201,9 @@ void SJF(vector<Process>& processes)
         cout << "Waiting Time:" << processes[i].waiting_time << endl;
 
     }
-    cout << "=================================" << endl;
+    
 
-    cout << "\n Gantt Chart:\n";
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "|" << processes[i].pid << " ";
-    }
-    cout << "|\n";
-
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
-    }
-
-    cout << endl;
+    
 
     cout << "==================================" << endl;
 
@@ -278,22 +277,7 @@ void SRTF(vector<Process>& processes)
         cout << "Turnaround Time: " << processes[i].turnaround_time << endl;
         cout << "Waiting Time: " << processes[i].waiting_time << endl;
     }
-    cout << "==================================" << endl;
-    cout << "\nGantt chart\n";
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "|" << processes[i].pid << " ";
-    }
-    cout << "|\n";
-
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
-    }
-
-    cout << endl;
+    
 
     cout << "==================================" << endl;
 
@@ -359,8 +343,7 @@ void PRIO(vector<Process>& processes)
         cout << "Turnaround Time: " << processes[i].turnaround_time << endl;
         cout << "Waiting Time: " << processes[i].waiting_time << endl;
     }
-    cout << "===================================" << endl;
-
+    
 
     cout << "====================================" << endl;
     cout << "Averge waiting time and turnaround time are:" << endl;
@@ -575,6 +558,7 @@ int main()
     {
         cout << "Invalid algorithm choice!" << endl;
     }
+    print_gantt_chart(algorithmchoice, processes);
     return 0;
 }
 
