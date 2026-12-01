@@ -1,0 +1,10 @@
+.vs/
+x64/
+*.user
+*.suo
+*.db
+*.ilk
+*.pdb
+*.obj
+*.tlog
+*.recipe
