@@ -1,6 +1,6 @@
 ﻿  soucre2.cpp
-C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(139,23): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(230,23): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(318,23): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(399,23): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(129,11): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(193,23): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(297,11): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\soucre2\soucre2.cpp(359,11): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
   soucre2.vcxproj -> C:\Users\abdul\OneDrive\Documents\projectOS\CPU_Scheduling_Simulator-\source\repos\soucre2\x64\Debug\soucre2.exe

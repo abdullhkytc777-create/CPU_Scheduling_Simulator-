@@ -126,101 +126,64 @@ void FCFS(vector<Process>& processes)
 /*=======================================*/
 void SJF(vector<Process>& processes)
 {
-    sort(processes.begin(), processes.end(), [](const Process& a, const Process& b)
-        {
-            if (a.arrival_time == b.arrival_time)
-            {
-                return a.burst_time < b.burst_time;
-            }
-            return a.arrival_time < b.arrival_time;
-        });
-    int current_time = 0;
-    int completed = 0;
-    int num_processes = processes.size();
-    vector<bool> done(num_processes, false);
+    int n = processes.size(), t = 0, completed = 0;
+    vector<bool> done(n, false);
+    vector<string> gantt;
+    vector<int> times = { 0 };
 
-    while (completed < num_processes)
+    while (completed < n)
     {
-        int index = -1;
-        int min_burst_time = INT_MAX;
+        int idx = -1;
+        for (int i = 0; i < n; i++)
+            if (!done[i] && processes[i].arrival_time <= t
+                && (idx == -1 || processes[i].burst_time < processes[idx].burst_time))
+                idx = i;
 
-        for (int i = 0; i < num_processes; i++)
+        if (idx == -1) 
         {
-            if (processes[i].arrival_time <= current_time && !done[i])
+            if (gantt.empty() || gantt.back() != "Idle")
             {
-                if (processes[i].burst_time < min_burst_time)
-                {
-                    min_burst_time = processes[i].burst_time;
-                    index = i;
-                }
-                if (index == -1)
-                {
-                    current_time++;
-                    continue;
-                }
-                processes[index].start_time = current_time;
-                processes[index].finish_time = processes[index].start_time + processes[index].burst_time;
-                processes[index].turnaround_time = processes[index].finish_time - processes[index].arrival_time;
-                processes[index].waiting_time = processes[index].turnaround_time - processes[index].burst_time;
-                current_time = processes[index].finish_time;
-                done[index] = true;
-                completed++;
+                gantt.push_back("Idle");
+                times.push_back(t + 1);
             }
+            else times.back() = t + 1;
+            t++;
+            continue;
         }
 
-
-
+        t += processes[idx].burst_time;
+        processes[idx].finish_time = t;
+        processes[idx].turnaround_time = t - processes[idx].arrival_time;
+        processes[idx].waiting_time = processes[idx].turnaround_time - processes[idx].burst_time;
+        done[idx] = true;
+        completed++;
+        gantt.push_back(processes[idx].pid);
+        times.push_back(t);
     }
-    cout << "=================================" << endl;
-    for (int i = 0;i < processes.size();i++)
+
+    double wt = 0, tat = 0;
+    cout << "==================================" << endl;
+    for (auto& p : processes)
     {
-        cout << "Process " << processes[i].pid << endl;
-        cout << "Arrival Time:" << processes[i].arrival_time << endl;
-        cout << "Burst Time:" << processes[i].burst_time << endl;
-        cout << "Start Time:" << processes[i].start_time << endl;
-        cout << "Finish Time:" << processes[i].finish_time << endl;
-        cout << "Turnaround Time:" << processes[i].turnaround_time << endl;
-        cout << "Waiting Time:" << processes[i].waiting_time << endl;
-
-    }
-    cout << "\n Gantt Chart:\n";
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "|" << processes[i].pid << " ";
-    }
-    cout << "|\n";
-
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
+        cout << "Process ID: " << p.pid << endl;
+        cout << "Arrival Time: " << p.arrival_time << endl;
+        cout << "Burst Time: " << p.burst_time << endl;
+        cout << "Finish Time: " << p.finish_time << endl;
+        cout << "Turnaround Time: " << p.turnaround_time << endl;
+        cout << "Waiting Time: " << p.waiting_time << endl;
+        wt += p.waiting_time;
+        tat += p.turnaround_time;
     }
 
+    cout << "\n Gantt Chart:\n|";
+    for (auto& id : gantt) cout << id << "\t|";
+    cout << endl;
+    for (int x : times) cout << x << "\t";
     cout << endl;
 
     cout << "==================================" << endl;
-    cout << "Averge waiting time and turnaround time are:" << endl;
-    double total_waiting_time = 0;
-    double total_turnaround_time = 0;
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        total_waiting_time += processes[i].waiting_time;
-        total_turnaround_time += processes[i].turnaround_time;
-    }
-    double avg_waiting_time = total_waiting_time / processes.size();
-    double avg_turnaround_time = total_turnaround_time / processes.size();
-    cout << "Average Waiting Time = " << avg_waiting_time << endl;
-    cout << "Average Turnaround Time = " << avg_turnaround_time << endl;
-
-
-    
-
-   
-
-
-
+    cout << "Average Waiting Time = " << wt / n << endl;
+    cout << "Average Turnaround Time = " << tat / n << endl;
 }
 /*******************************************/
 void SRTF(vector<Process>& processes)
@@ -276,19 +239,37 @@ void SRTF(vector<Process>& processes)
     }
     
     cout << "\n Gantt Chart:\n";
-    for (int i = 0; i < processes.size(); i++)
+    vector<int> rem, times;
+    for (int i = 0; i < num_processes; i++)
+        rem.push_back(processes[i].burst_time);
+
+    int t = 0, left = num_processes, last = -2;
+    cout << "|";
+    while (left > 0)
     {
-        cout << "|" << processes[i].pid << " ";
+        int idx = -1;
+        for (int i = 0; i < num_processes; i++)
+            if (processes[i].arrival_time <= t && rem[i] > 0
+                && (idx == -1 || rem[i] < rem[idx]))
+                idx = i;
+
+        if (idx != last)
+        {
+            if (idx == -1) cout << "Idle\t|";
+            else cout << processes[idx].pid << "\t|";
+            times.push_back(t);
+            last = idx;
+        }
+
+        if (idx != -1 && --rem[idx] == 0)
+            left--;
+        t++;
     }
-    cout << "|\n";
+    times.push_back(t);
 
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
-    }
-
+    cout << endl;
+    for (int x : times)
+        cout << x << "\t";
     cout << endl;
 
     cout << "==================================" << endl;
@@ -311,161 +292,126 @@ void SRTF(vector<Process>& processes)
     
 }
 /**********************************************************/
-void PRIO(vector<Process>& processes) 
+void PRIO(vector<Process>& processes)
 {
-    int current_time = 0;
-    int completed = 0;
-    int num_processes = processes.size();
+    int n = processes.size(), t = 0, completed = 0;
+    vector<bool> done(n, false);
+    vector<string> gantt;
+    vector<int> times = { 0 };
 
-    while(completed < processes.size()){
-        int index = -1;
-        int highest_priority = INT_MAX;
-        for (int i = 0; i < processes.size(); i++) 
+    while (completed < n)
+    {
+        int idx = -1;
+        for (int i = 0; i < n; i++)
+            if (!done[i] && processes[i].arrival_time <= t
+                && (idx == -1 || processes[i].priority < processes[idx].priority))
+                idx = i;
+
+        if (idx == -1) 
         {
-            if (processes[i].arrival_time <= current_time && processes[i].remaining_time > 0) 
+            if (gantt.empty() || gantt.back() != "Idle")
             {
-                if(index == -1 || processes[i].priority < highest_priority) 
-                {
-                    highest_priority = processes[i].priority;
-                    index = i;
-                }
-                if(index == -1)
-                {
-                    current_time++;
-                    continue;
-                }
-                
+                gantt.push_back("Idle");
+                times.push_back(t + 1);
             }
+            else times.back() = t + 1;
+            t++;
+            continue;
         }
-        
-        processes[index].start_time = current_time;
-        processes[index].finish_time = processes[index].start_time + processes[index].burst_time;
-        current_time = processes[index].finish_time;
-        processes[index].turnaround_time = processes[index].finish_time - processes[index].arrival_time;
-        processes[index].waiting_time = processes[index].turnaround_time - processes[index].burst_time;
+
+        t += processes[idx].burst_time;
+        processes[idx].finish_time = t;
+        processes[idx].turnaround_time = t - processes[idx].arrival_time;
+        processes[idx].waiting_time = processes[idx].turnaround_time - processes[idx].burst_time;
+        done[idx] = true;
         completed++;
-
+        gantt.push_back(processes[idx].pid);
+        times.push_back(t);
     }
+
+    double wt = 0, tat = 0;
     cout << "==================================" << endl;
-    for (int i = 0; i < num_processes;i++)
+    for (auto& p : processes)
     {
-        cout << "Process ID: " << processes[i].pid << endl;
-        cout << "Arrival Time: " << processes[i].arrival_time << endl;
-        cout << "Burst Time: " << processes[i].burst_time << endl;
-        cout << "Finish Time: " << processes[i].finish_time << endl;
-        cout << "Turnaround Time: " << processes[i].turnaround_time << endl;
-        cout << "Waiting Time: " << processes[i].waiting_time << endl;
-    }
-    
-    cout << "\n Gantt Chart:\n";
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "|" << processes[i].pid << " ";
-    }
-    cout << "|\n";
-
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
+        cout << "Process ID: " << p.pid << endl;
+        cout << "Arrival Time: " << p.arrival_time << endl;
+        cout << "Burst Time: " << p.burst_time << endl;
+        cout << "Finish Time: " << p.finish_time << endl;
+        cout << "Turnaround Time: " << p.turnaround_time << endl;
+        cout << "Waiting Time: " << p.waiting_time << endl;
+        wt += p.waiting_time;
+        tat += p.turnaround_time;
     }
 
+    cout << "\n Gantt Chart:\n|";
+    for (auto& id : gantt) cout << id << "\t|";
+    cout << endl;
+    for (int x : times) cout << x << "\t";
     cout << endl;
 
     cout << "==================================" << endl;
-    cout << "Averge waiting time and turnaround time are:" << endl;
-    double total_waiting_time = 0;
-    double total_turnaround_time = 0;
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        total_waiting_time += processes[i].waiting_time;
-        total_turnaround_time += processes[i].turnaround_time;
-    }
-    double avg_waiting_time = total_waiting_time / processes.size();
-    double avg_turnaround_time = total_turnaround_time / processes.size();
-    cout << "Average Waiting Time = " << avg_waiting_time << endl;
-    cout << "Average Turnaround Time = " << avg_turnaround_time << endl;
-
-   
-    
+    cout << "Average Waiting Time = " << wt / n << endl;
+    cout << "Average Turnaround Time = " << tat / n << endl;
 }
 /************************************/
 void PRIOP(vector<Process>& processes)
 {
-    int current_time = 0;
-    int completed = 0;
-    int num_processes = processes.size();
-    while (completed < num_processes) 
+    int n = processes.size(), t = 0, completed = 0, last = -2;
+    vector<int> rem, times;
+    vector<string> gantt;
+    for (auto& p : processes) rem.push_back(p.burst_time);
+
+    while (completed < n)
     {
-        int index = -1;
-        int best_priority = INT_MAX;
-        for(int i=0; i<num_processes; i++)
-        {
-            if(processes[i].arrival_time <= current_time && processes[i].remaining_time > 0 )
-            {
-                if(index == -1 || processes[i].priority < best_priority)
-                {
-                    best_priority = processes[i].priority;
-                    index = i;
-                }
+        int idx = -1;
+        for (int i = 0; i < n; i++)
+            if (processes[i].arrival_time <= t && rem[i] > 0
+                && (idx == -1 || processes[i].priority < processes[idx].priority))
+                idx = i;
 
-            }
-        }
-        if(index== -1)
+        if (idx != last) 
         {
-            current_time++;
+            gantt.push_back(idx == -1 ? "Idle" : processes[idx].pid);
+            times.push_back(t);
+            last = idx;
+        }
+        t++;
 
-        }
-        else
+        if (idx != -1 && --rem[idx] == 0)
         {
-            processes[index].remaining_time--;
-            current_time++;
-            if(processes[index].remaining_time == 0)
-            {
-                completed++;
-                processes[index].completion_time = current_time;
-                
-            }
-            
+            processes[idx].finish_time = t;
+            processes[idx].turnaround_time = t - processes[idx].arrival_time;
+            processes[idx].waiting_time = processes[idx].turnaround_time - processes[idx].burst_time;
+            completed++;
         }
     }
-   
-    cout << "\n Gantt Chart:\n";
-    for (int i = 0; i < processes.size(); i++)
+    times.push_back(t);
+
+    double wt = 0, tat = 0;
+    cout << "==================================" << endl;
+    for (auto& p : processes)
     {
-        cout << "|" << processes[i].pid << " ";
+        cout << "Process ID: " << p.pid << endl;
+        cout << "Arrival Time: " << p.arrival_time << endl;
+        cout << "Burst Time: " << p.burst_time << endl;
+        cout << "Finish Time: " << p.finish_time << endl;
+        cout << "Turnaround Time: " << p.turnaround_time << endl;
+        cout << "Waiting Time: " << p.waiting_time << endl;
+        wt += p.waiting_time;
+        tat += p.turnaround_time;
     }
-    cout << "|\n";
 
-    cout << processes[0].arrival_time << " ";
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        cout << "     " << processes[i].finish_time;
-    }
-
+    cout << "\n Gantt Chart:\n|";
+    for (auto& id : gantt) cout << id << "\t|";
+    cout << endl;
+    for (int x : times) cout << x << "\t";
     cout << endl;
 
     cout << "==================================" << endl;
-    cout << "Averge waiting time and turnaround time are:" << endl;
-    double total_waiting_time = 0;
-    double total_turnaround_time = 0;
-
-    for (int i = 0; i < processes.size(); i++)
-    {
-        total_waiting_time += processes[i].waiting_time;
-        total_turnaround_time += processes[i].turnaround_time;
-    }
-    double avg_waiting_time = total_waiting_time / processes.size();
-    double avg_turnaround_time = total_turnaround_time / processes.size();
-    cout << "Average Waiting Time = " << avg_waiting_time << endl;
-    cout << "Average Turnaround Time = " << avg_turnaround_time << endl;
-
-    
-
+    cout << "Average Waiting Time = " << wt / n << endl;
+    cout << "Average Turnaround Time = " << tat / n << endl;
 }
+
 /**************************************/
 void RR(vector<Process>& processes, int quantum)
 {
